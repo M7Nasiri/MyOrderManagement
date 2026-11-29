@@ -1,0 +1,21 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Gateways/">
+    <Project Path="OrderManagement.Api/OrderManagement.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/FinancialModule/">
+    <Project Path="FinancialModule.Application/FinancialModule.Application.csproj" />
+    <Project Path="FinancialModule.Domain/FinancialModule.Domain.csproj" />
+    <Project Path="FinancialModule.Infrastructure/FinancialModule.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/OrderModule/">
+    <Project Path="OrderModule.Application/OrderModule.Application.csproj" />
+    <Project Path="OrderModule.Domain/OrderModule.Domain.csproj" />
+    <Project Path="OrderModule.Infrastructure/OrderModule.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Shared/">
+    <Project Path="MyOrderManagement.Shared.Domain/MyOrderManagement.Shared.Domain.csproj" />
+    <Project Path="OrderManagement.Shared.Application/OrderManagement.Shared.Application.csproj" />
+  </Folder>
+</Solution>

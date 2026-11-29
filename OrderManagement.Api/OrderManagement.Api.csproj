@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.3" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FinancialModule.Application\FinancialModule.Application.csproj" />
+    <ProjectReference Include="..\FinancialModule.Domain\FinancialModule.Domain.csproj" />
+    <ProjectReference Include="..\FinancialModule.Infrastructure\FinancialModule.Infrastructure.csproj" />
+    <ProjectReference Include="..\OrderModule.Application\OrderModule.Application.csproj" />
+    <ProjectReference Include="..\OrderModule.Domain\OrderModule.Domain.csproj" />
+    <ProjectReference Include="..\OrderModule.Infrastructure\OrderModule.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>
