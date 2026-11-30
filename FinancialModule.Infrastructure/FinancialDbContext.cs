@@ -9,7 +9,7 @@ namespace FinancialModule.Infrastructure
 {
     public class FinancialDbContext : DbContext,IUnitOfWork
     {
-        public FinancialDbContext(DbContextOptions options):base(options)
+        public FinancialDbContext(DbContextOptions<FinancialDbContext> options):base(options)
         {
 
         }

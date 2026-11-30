@@ -21,7 +21,8 @@ namespace OrderModule.Infrastructure
                 options.Configuration = configuration["Redis:ConnectionString"];
                 options.InstanceName = configuration["Redis:InstanceName"];
             });
-
+            services.AddScoped<IUnitOfWork>(sp =>
+                sp.GetRequiredService<OrderDbContext>());
 
             services.AddScoped<IOrderRepository,OrderRepository>();
             services.AddScoped<IOrderCacheInvalidator, RedisOrderCacheInvalidator>();

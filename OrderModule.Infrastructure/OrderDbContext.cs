@@ -16,7 +16,7 @@ namespace OrderModule.Infrastructure
         private readonly IMediator _mediator;
         private readonly IOrderCacheInvalidator _orderCacheInvalidator;
         private readonly ILogger<OrderDbContext> _logger;
-        public OrderDbContext(DbContextOptions options, IMediator mediator, IOrderCacheInvalidator orderCacheInvalidator, ILogger<OrderDbContext> logger) :base(options)
+        public OrderDbContext(DbContextOptions<OrderDbContext> options, IMediator mediator, IOrderCacheInvalidator orderCacheInvalidator, ILogger<OrderDbContext> logger) :base(options)
         {
             _mediator = mediator;
             _orderCacheInvalidator = orderCacheInvalidator;

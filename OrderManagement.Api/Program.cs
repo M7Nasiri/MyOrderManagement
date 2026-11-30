@@ -17,12 +17,13 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
-
+builder.Services.AddHttpContextAccessor();
 builder.Services.AddEndpointsApiExplorer();
+
 builder.Services.AddDbContext<OrderDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("OrderConnection")));
 
-builder.Services.AddDbContext<OrderDbContext>(options =>
+builder.Services.AddDbContext<FinancialDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("FinancialConnection")));
 
 builder.Services.AddStackExchangeRedisCache(options =>
