@@ -26,11 +26,13 @@ namespace OrderModule.Query.OrderAgg.Query.GetAllOrdersByUserId
         }
         public async Task<Result<List<OrderDto>>> Handle(GetAllOrdersByUserIdQuery request, CancellationToken cancellationToken)
         {
+            if (request.UserId == Guid.Empty)
+                return Result<List<OrderDto>>.NewFailure("UserNotAuthenticated");
             var orders = await _cacheOrderRepository
                 .GetOrdersByUserId(request.UserId, cancellationToken);
 
             if (orders is null)
-                throw new OrderManagementExceptions("You don't have any order");
+                return Result<List<OrderDto>>.NewFailure("OrderNotFound");
 
             var userId = orders.Value.Select(x => x.UserId).FirstOrDefault();
             if (userId != request.UserId)

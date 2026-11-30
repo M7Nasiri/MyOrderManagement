@@ -17,6 +17,9 @@ namespace OrderManagement.Api.Controllers
         [ProducesResponseType(typeof(PaymentDto), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+
 
         public async Task<ActionResult<Result<PaymentDto>>> GetPayments( CancellationToken token)
         {
@@ -24,9 +27,24 @@ namespace OrderManagement.Api.Controllers
             var result = await _mediator.Send(new GetAllPaymentByUserIdQuery(userId));
             if (result.IsFailure)
             {
-                if(result.ErrorMessage == "AccessDenied")
-                    return StatusCode(StatusCodes.Status403Forbidden, result);
-                return NotFound();
+                return result.ErrorMessage switch
+                {
+                    "UserNotAuthenticated" =>
+                        Unauthorized(new { success = false, message = "احراز هویت انجام نشده است." }),
+
+                    "AccessDenied" =>
+                        StatusCode(StatusCodes.Status403Forbidden, new
+                        {
+                            success = false,
+                            message = "شما اجازه دسترسی به این سفارش را ندارید."
+                        }),
+
+                    "NotFound" =>
+                        NotFound(new { success = false, message = "آیتمی  پیدا نشد." }),
+
+                    _ =>
+                        BadRequest(new { success = false, message = result.ErrorMessage })
+                };
             }   
                 
             return Ok(result);

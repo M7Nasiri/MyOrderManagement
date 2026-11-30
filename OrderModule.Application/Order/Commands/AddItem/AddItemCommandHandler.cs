@@ -29,7 +29,7 @@ namespace OrderModule.Application.Order.Commands.AddItem
         {
             var currentUserId = _currentUserService.UserId;
             if (currentUserId == Guid.Empty)
-                return Result<Guid>.NewFailure("User does not authenticated");
+                return Result<Guid>.NewFailure("UserNotAuthenticated");
 
             var order = await _orderRepository.GetPendingOrderByUserId(currentUserId, cancellationToken);
 

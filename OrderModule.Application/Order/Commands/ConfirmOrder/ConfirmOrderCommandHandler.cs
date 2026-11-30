@@ -32,13 +32,13 @@ namespace OrderModule.Application.Order.Commands.ConfirmOrder
         {
             var currentUserId = _currentUserService.UserId;
             if (currentUserId == Guid.Empty)
-                return Result.Failure("User does not authenticated");
+                return Result.Failure("UserNotAuthenticated");
 
             var order = await _orderRepository.GetPendingOrderByUserId(currentUserId, cancellationToken);
 
             if (order == null)
             {
-                throw new OrderManagementExceptions("You don't have any order");
+                return Result.Failure("PendingOrderNotFound");
             }
 
             var userId = order.UserId;

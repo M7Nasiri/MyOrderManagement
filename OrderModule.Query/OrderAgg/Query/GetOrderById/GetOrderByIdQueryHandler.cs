@@ -19,11 +19,14 @@ namespace OrderModule.Query.OrderAgg.Query.GetOrderById
 
         public async Task<Result<OrderDto>> Handle(GetOrderByIdQuery request, CancellationToken cancellationToken)
         {
+
+            if (request.RequestingUserId == Guid.Empty)
+                return Result<OrderDto>.NewFailure("UserNotAuthenticated");
             var order = await _orderRepository.GetOrderById(request.OrderId, cancellationToken);
 
             if (order == null)
             {
-                return Result<OrderDto>.NewFailure("This order was not found!");
+                return Result<OrderDto>.NewFailure("OrderNotFound");
             }
 
             if (order.UserId != request.RequestingUserId)
