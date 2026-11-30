@@ -35,10 +35,16 @@ namespace OrderModule.Application.Order.Commands.RemoveItem
 
             var order = await _orderRepository.GetPendingOrderByUserId(currentUserId, cancellationToken);
 
+
             if (order == null)
             {
-                throw new OrderManagementExceptions("You don't have any order");
+                throw new OrderManagementExceptions("You don't have any pending order");
             }
+
+            var userId = order.UserId;
+            if (userId != currentUserId)
+                return Result.Failure("AccessDenied");
+
 
             order.RemoveItem(request.ItemId);
 

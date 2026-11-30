@@ -26,7 +26,6 @@ namespace OrderModule.Query.OrderAgg.Query.GetOrderById
                 return Result<OrderDto>.NewFailure("This order was not found!");
             }
 
-
             if (order.UserId != request.RequestingUserId)
             {
                 return Result<OrderDto>.NewFailure("AccessDenied");

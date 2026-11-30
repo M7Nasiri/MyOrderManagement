@@ -14,6 +14,7 @@
     <ProjectReference Include="..\FinancialModule.Domain\FinancialModule.Domain.csproj" />
     <ProjectReference Include="..\OrderManagement.Shared.Application\OrderManagement.Shared.Application.csproj" />
     <ProjectReference Include="..\OrderManagement.Shared.Contracts\OrderManagement.Shared.Contracts.csproj" />
+    <ProjectReference Include="..\OrderModule.Application\OrderModule.Application.csproj" />
     <ProjectReference Include="..\OrderModule.Domain\OrderModule.Domain.csproj" />
   </ItemGroup>
 

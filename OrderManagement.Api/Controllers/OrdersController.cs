@@ -19,7 +19,7 @@ namespace OrderManagement.Api.Controllers
     [Route("api/[controller]")]
     [ApiController]
     public class OrdersController(IMediator _mediator,ICurrentUserService _userService
-        ,ICacheOrderRepository _cacheOrderRepository ) : ControllerBase
+         ) : ControllerBase
     {
         [HttpGet("cart/{orderId:guid}")]
         [ProducesResponseType(typeof(OrderDto), StatusCodes.Status200OK)]
@@ -77,14 +77,14 @@ namespace OrderManagement.Api.Controllers
         }
 
         [HttpGet("orders")]
-        [Authorize]
         [ProducesResponseType(typeof(OrderDto), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
 
-        public async Task<ActionResult<Result<OrderDto>>> GetOrders(Guid userId,CancellationToken token)
+        public async Task<ActionResult<Result<OrderDto>>> GetOrders(CancellationToken token)
         {
-            var result = await _cacheOrderRepository.GetOrdersByUserId(userId,token);
+            var userId = _userService.UserId;
+            var result = await _mediator.Send(new GetAllOrdersByUserIdQuery(userId));
             if (result.IsFailure)
             {
                 if (result.ErrorMessage == "AccessDenied")

@@ -34,15 +34,18 @@ namespace OrderModule.Application.Order.Commands.ConfirmOrder
             if (currentUserId == Guid.Empty)
                 return Result.Failure("User does not authenticated");
 
-            if (currentUserId != request.UserId)
-                return Result.Failure("AccessDenied");
-
             var order = await _orderRepository.GetPendingOrderByUserId(currentUserId, cancellationToken);
 
             if (order == null)
             {
                 throw new OrderManagementExceptions("You don't have any order");
             }
+
+            var userId = order.UserId;
+            if (userId != request.UserId)
+                return Result.Failure("AccessDenied");
+
+           
 
             order.Confirm();
 

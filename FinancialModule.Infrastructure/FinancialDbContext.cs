@@ -13,7 +13,11 @@ namespace FinancialModule.Infrastructure
         {
 
         }
-
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+            modelBuilder.ApplyConfigurationsFromAssembly(typeof(FinancialDbContext).Assembly);
+        }
         public DbSet<Payment> Payments { get; set; }
 
         public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)

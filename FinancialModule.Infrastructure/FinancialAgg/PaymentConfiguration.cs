@@ -17,14 +17,14 @@ namespace FinancialModule.Infrastructure.FinancialAgg
             builder.Property(c => c.Id).ValueGeneratedNever();
 
             builder.Property(c => c.UserId)
-                .IsRequired(false);
+                .IsRequired();
 
             builder.Property(c => c.OrderId)
-                .IsRequired(false);
+                .IsRequired();
 
 
             builder.HasIndex(c => c.UserId)
-                .HasFilter("[CustomerId] IS NOT NULL");
+                .HasFilter("[UserId] IS NOT NULL");
 
             builder.HasIndex(c => c.OrderId)
                 .HasFilter("[OrderId] IS NOT NULL");

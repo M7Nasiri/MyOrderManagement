@@ -14,13 +14,13 @@ namespace OrderManagement.Api.Controllers
     public class PaymentsController(IMediator _mediator, ICurrentUserService _userService) : ControllerBase
     {
         [HttpGet("payments")]
-        [Authorize]
         [ProducesResponseType(typeof(PaymentDto), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
 
-        public async Task<ActionResult<Result<PaymentDto>>> GetOrders(Guid userId, CancellationToken token)
+        public async Task<ActionResult<Result<PaymentDto>>> GetPayments( CancellationToken token)
         {
+            var userId = _userService.UserId;
             var result = await _mediator.Send(new GetAllPaymentByUserIdQuery(userId));
             if (result.IsFailure)
             {

@@ -7,6 +7,7 @@ using OrderModule.Application.Abstraction;
 using OrderModule.Domain.Entities.OrderAgg;
 using System;
 using System.Collections.Generic;
+using System.Reflection.Emit;
 using System.Text;
 
 namespace OrderModule.Infrastructure
@@ -21,6 +22,11 @@ namespace OrderModule.Infrastructure
             _mediator = mediator;
             _orderCacheInvalidator = orderCacheInvalidator;
             _logger = logger;
+        }
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+            modelBuilder.ApplyConfigurationsFromAssembly(typeof(OrderDbContext).Assembly);
         }
         public DbSet<Order> Orders { get; set; }
         public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
@@ -64,6 +70,7 @@ namespace OrderModule.Infrastructure
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             optionsBuilder.LogTo(Console.WriteLine, LogLevel.Information);
+          
         }
     }
 

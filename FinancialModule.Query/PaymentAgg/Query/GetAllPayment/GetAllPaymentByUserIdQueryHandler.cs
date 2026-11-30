@@ -25,15 +25,15 @@ namespace FinancialModule.Query.PaymentAgg.Query.GetAllPayment
         public async Task<Result<List<PaymentDto>>> Handle(GetAllPaymentByUserIdQuery request, CancellationToken cancellationToken)
         {
 
-            var userId = _currentUser.UserId;
-            if (userId != request.UserId)
-               return Result<List<PaymentDto>>.NewFailure("AccessDenied");
             var payments = await _repository
                 .GetPaymentsByUserId(request.UserId, cancellationToken);
+            var userId = payments.Select(x => x.UserId).FirstOrDefault();
+            if (userId != request.UserId)
+                return Result<List<PaymentDto>>.NewFailure("AccessDenied");
+
             if (payments is null)
                 throw new OrderManagementExceptions("You don't have any transaction");
-            var dtos = new List<PaymentDto>();
-            dtos = payments.Select(p => new PaymentDto()
+            var dtos = payments.Select(p => new PaymentDto()
             {
                 Id = p.Id,
                 Amount = p.Amount,

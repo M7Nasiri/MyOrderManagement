@@ -39,6 +39,12 @@ namespace OrderModule.Application.Order.Commands.AddItem
                 _orderRepository.Add(order);
             }
 
+            var userId = order.UserId;
+            if (userId != currentUserId)
+                return Result<Guid>.NewFailure("AccessDenied");
+
+           
+
             order.AddItem(request.ProductName, request.Amount);
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);

@@ -7,6 +7,7 @@ using System.Text;
 using MyOrderManagement.Shared.Domain.Exceptions;
 using OrderManagement.Shared.Application.Interfaces.Authentication;
 using OrderManagement.Shared.Contracts;
+using OrderModule.Application.Order.Repository;
 using OrderModule.Query.OrderAgg.DTOs;
 
 namespace OrderModule.Query.OrderAgg.Query.GetAllOrdersByUserId
@@ -15,25 +16,29 @@ namespace OrderModule.Query.OrderAgg.Query.GetAllOrdersByUserId
         IRequestHandler<GetAllOrdersByUserIdQuery,Result<List<OrderDto>>>
     {
         private readonly IOrderRepository _orderRepository;
-        private readonly ICurrentUserService _currentUserService;
+        private readonly ICacheOrderRepository _cacheOrderRepository;
 
-        public GetAllOrdersByUserIdQueryHandler(IOrderRepository orderRepository)
+        public GetAllOrdersByUserIdQueryHandler(IOrderRepository orderRepository
+            , ICacheOrderRepository cacheOrderRepository)
         {
             _orderRepository = orderRepository;
+            _cacheOrderRepository = cacheOrderRepository;
         }
         public async Task<Result<List<OrderDto>>> Handle(GetAllOrdersByUserIdQuery request, CancellationToken cancellationToken)
         {
-            var userId = _currentUserService.UserId;
-            if (userId != request.UserId)
-                return Result<List<OrderDto>>.NewFailure("AccessDenied");
-
-            var orders = await _orderRepository.GetOrdersByUserId(request.UserId, cancellationToken);
+            var orders = await _cacheOrderRepository
+                .GetOrdersByUserId(request.UserId, cancellationToken);
 
             if (orders is null)
                 throw new OrderManagementExceptions("You don't have any order");
+
+            var userId = orders.Value.Select(x => x.UserId).FirstOrDefault();
+            if (userId != request.UserId)
+                return Result<List<OrderDto>>.NewFailure("AccessDenied");
+
             var orderDto = new List<OrderDto>();
 
-            orderDto = orders.Select(o => new OrderDto()
+            orderDto = orders.Value.Select(o => new OrderDto()
             {
                 Id = o.Id,
                 CreatedAt = o.CreatedAt,
