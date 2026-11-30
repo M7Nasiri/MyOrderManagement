@@ -13,8 +13,9 @@ namespace OrderModule.Domain.Entities.OrderAgg
     {
         private readonly List<OrderItem> _items = new();
         public Guid UserId { get; private set; }
-        public OrderStatus Status { get; set; }
+        public OrderStatus Status { get; private set; }
         public DateTime CreatedAt { get; private set; }
+        public decimal TotalAmount => _items.Sum(x=>x.Amount);
 
         public IReadOnlyCollection<OrderItem> Items =>
             _items.AsReadOnly();
@@ -52,7 +53,7 @@ namespace OrderModule.Domain.Entities.OrderAgg
         public void RemoveItem(Guid itemId)
         {
             if(itemId == Guid.Empty)
-                throw new OrderManagementDomainException("Prodcut name cannot be empty");
+                throw new OrderManagementDomainException("item id cannot be empty");
 
             var item =
                 _items.FirstOrDefault(
@@ -74,8 +75,16 @@ namespace OrderModule.Domain.Entities.OrderAgg
                 throw new OrderManagementDomainException("You can't change status");
             Status = OrderStatus.Confirmed;
 
-            //CB
         }
+        public void Processing()
+        {
+            if(Status != OrderStatus.Confirmed)
+                throw new OrderManagementDomainException("You can't change status");
+            Status = OrderStatus.Processing;
+
+        }
+
+
 
     }
 }

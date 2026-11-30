@@ -1,0 +1,50 @@
+﻿using MediatR;
+using MyOrderManagement.Shared.Domain;
+using OrderModule.Domain.Entities.OrderAgg.Repositories;
+using System;
+using System.Collections.Generic;
+using System.Text;
+using MyOrderManagement.Shared.Domain.Exceptions;
+using OrderManagement.Shared.Contracts;
+using OrderModule.Query.OrderAgg.DTOs;
+
+namespace OrderModule.Query.OrderAgg.Query.GetAllOrdersByUserId
+{
+    public class GetAllOrdersByUserIdQueryHandler : 
+        IRequestHandler<GetAllOrdersByUserIdQuery,Result<List<OrderDto>>>
+    {
+        private readonly IOrderRepository _orderRepository;
+
+        public GetAllOrdersByUserIdQueryHandler(IOrderRepository orderRepository)
+        {
+            _orderRepository = orderRepository;
+        }
+        public async Task<Result<List<OrderDto>>> Handle(GetAllOrdersByUserIdQuery request, CancellationToken cancellationToken)
+        {
+            var orders = await _orderRepository.GetOrdersByUserId(request.UserId, cancellationToken);
+
+            if (orders is null)
+                throw new OrderManagementExceptions("You don't have any order");
+            var orderDto = new List<OrderDto>();
+
+            orderDto = orders.Select(o => new OrderDto()
+            {
+                Id = o.Id,
+                CreatedAt = o.CreatedAt,
+                Status = o.Status,
+                UserId = o.UserId,
+                Items = o.Items.Select(oi=>new OrderItemDto()
+                {
+                    Id = oi.Id,
+                    Amount = oi.Amount,
+                    ProductName = oi.ProductName,
+                    OrderId = oi.OrderId
+                }).ToList()
+
+            }).ToList();
+
+            return Result<List<OrderDto>>.Success(orderDto);
+
+        }
+    }
+}

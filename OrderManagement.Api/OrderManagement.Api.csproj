@@ -7,20 +7,30 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="MassTransit.RabbitMQ" Version="9.3.0" />
+    <PackageReference Include="MediatR" Version="14.2.0" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.3" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+    <PackageReference Include="Microsoft.OpenApi" Version="2.13.1" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="10.2.3" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\FinancialModule.Application\FinancialModule.Application.csproj" />
     <ProjectReference Include="..\FinancialModule.Domain\FinancialModule.Domain.csproj" />
     <ProjectReference Include="..\FinancialModule.Infrastructure\FinancialModule.Infrastructure.csproj" />
+    <ProjectReference Include="..\FinancialModule.Query\FinancialModule.Query.csproj" />
+    <ProjectReference Include="..\MyOrderManagement.Shared.Domain\MyOrderManagement.Shared.Domain.csproj" />
+    <ProjectReference Include="..\OrderManagement.FinancialConfig\OrderManagement.FinancialConfig.csproj" />
+    <ProjectReference Include="..\OrderManagement.OrderConfig\OrderManagement.OrderConfig.csproj" />
+    <ProjectReference Include="..\OrderManagement.Shared.Application\OrderManagement.Shared.Application.csproj" />
     <ProjectReference Include="..\OrderModule.Application\OrderModule.Application.csproj" />
     <ProjectReference Include="..\OrderModule.Domain\OrderModule.Domain.csproj" />
     <ProjectReference Include="..\OrderModule.Infrastructure\OrderModule.Infrastructure.csproj" />
+    <ProjectReference Include="..\OrderModule.Query\OrderModule.Query.csproj" />
   </ItemGroup>
 
 </Project>

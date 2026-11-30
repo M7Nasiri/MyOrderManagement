@@ -8,14 +8,19 @@
     <Project Path="FinancialModule.Application/FinancialModule.Application.csproj" />
     <Project Path="FinancialModule.Domain/FinancialModule.Domain.csproj" />
     <Project Path="FinancialModule.Infrastructure/FinancialModule.Infrastructure.csproj" />
+    <Project Path="FinancialModule.Query/FinancialModule.Query.csproj" Id="d3072e62-3587-48cd-b1e0-ed3e1c554d26" />
+    <Project Path="OrderManagement.FinancialConfig/OrderManagement.FinancialConfig.csproj" Id="3b831671-edc9-49e9-9e7b-f6f016cb2848" />
   </Folder>
   <Folder Name="/src/Modules/OrderModule/">
+    <Project Path="OrderManagement.OrderConfig/OrderManagement.OrderConfig.csproj" Id="abda77a1-2838-4c79-9b90-af92e5e77e70" />
     <Project Path="OrderModule.Application/OrderModule.Application.csproj" />
     <Project Path="OrderModule.Domain/OrderModule.Domain.csproj" />
     <Project Path="OrderModule.Infrastructure/OrderModule.Infrastructure.csproj" />
+    <Project Path="OrderModule.Query/OrderModule.Query.csproj" Id="c1513de5-4c9d-408b-bc37-46e894817cd9" />
   </Folder>
   <Folder Name="/src/Shared/">
     <Project Path="MyOrderManagement.Shared.Domain/MyOrderManagement.Shared.Domain.csproj" />
     <Project Path="OrderManagement.Shared.Application/OrderManagement.Shared.Application.csproj" />
+    <Project Path="OrderManagement.Shared.Contracts/OrderManagement.Shared.Contracts.csproj" Id="faabdb64-8d30-42fa-957e-195c3becd22f" />
   </Folder>
 </Solution>

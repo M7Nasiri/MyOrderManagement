@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace OrderManagement.Shared.Application
+namespace OrderManagement.Shared.Contracts
 {
     public class Result
     {
@@ -32,5 +32,6 @@ namespace OrderManagement.Shared.Application
         public static Result<T> Success(T value) => new(value, true, string.Empty);
         public static Result<T> NewFailure(string error) => new(default!, false, error);
     }
+
 
 }

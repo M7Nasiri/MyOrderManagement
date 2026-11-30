@@ -1,18 +1,65 @@
-﻿using System;
+﻿using MediatR;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Microsoft.IdentityModel.Tokens;
+using MyOrderManagement.Shared.Domain;
+using OrderModule.Application.Abstraction;
+using OrderModule.Domain.Entities.OrderAgg;
+using System;
 using System.Collections.Generic;
 using System.Text;
-using Microsoft.EntityFrameworkCore;
-using OrderModule.Domain.Entities.OrderAgg;
 
 namespace OrderModule.Infrastructure
 {
-    public class OrderDbContext : DbContext
+    public class OrderDbContext : DbContext , IUnitOfWork
     {
-        public OrderDbContext(DbContextOptions options):base(options)
+        private readonly IMediator _mediator;
+        private readonly IOrderCacheInvalidator _orderCacheInvalidator;
+        private readonly ILogger<OrderDbContext> _logger;
+        public OrderDbContext(DbContextOptions options, IMediator mediator, IOrderCacheInvalidator orderCacheInvalidator, ILogger<OrderDbContext> logger) :base(options)
         {
-            
+            _mediator = mediator;
+            _orderCacheInvalidator = orderCacheInvalidator;
+            _logger = logger;
         }
-
         public DbSet<Order> Orders { get; set; }
+        public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+        {
+            var aggregateRoots = ChangeTracker
+                .Entries<AggregateRoot>()
+                .Where(x => x.Entity.DomainEvents.Any())
+                .Select(x => x.Entity)
+                .ToList();
+
+            var domainEvents = aggregateRoots
+                .SelectMany(x => x.DomainEvents)
+                .ToList();
+
+            aggregateRoots.ForEach(x => x.ClearDomainEvents());
+
+            foreach (var domainEvent in domainEvents)
+            {
+                await _mediator.Publish(domainEvent, cancellationToken);
+            }
+
+            var affectedRows = await base.SaveChangesAsync(cancellationToken);
+
+            if (affectedRows > 0)
+            {
+                try
+                {
+                    await _orderCacheInvalidator.InvalidateAsync(
+                        cancellationToken);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(
+                        ex,
+                        "Could not invalidate order cache after saving changes.");
+                }
+            }
+
+            return affectedRows;
+        }
     }
 }

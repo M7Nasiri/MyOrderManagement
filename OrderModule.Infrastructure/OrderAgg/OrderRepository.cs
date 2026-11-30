@@ -17,12 +17,20 @@ namespace OrderModule.Infrastructure.OrderAgg
 
         public Task<Order?> GetPendingOrderByUserId(Guid userId, CancellationToken cancellationToken)
         {
-            return _context.Orders.FirstOrDefaultAsync(o => o.UserId == userId && o.Status == OrderStatus.Pending);
+            return _context.Orders.Include(o=>o.Items)
+                .FirstOrDefaultAsync(o => o.UserId == userId && o.Status == OrderStatus.Pending);
         }
 
-        public Task<List<Order>> GetOrdersByUserIdAsync(Guid userId, CancellationToken cancellationToken)
+        public Task<Order?> GetOrderById(Guid id, CancellationToken cancellationToken)
         {
-            return _context.Orders.Where(o => o.UserId == userId).ToListAsync(cancellationToken);
+            return _context.Orders.Include(o => o.Items)
+                .FirstOrDefaultAsync(o => o.Id == id);
+        }
+
+        public Task<List<Order>> GetOrdersByUserId(Guid userId, CancellationToken cancellationToken)
+        {
+            return _context.Orders.Include(o => o.Items)
+                .AsNoTracking().Where(o => o.UserId == userId).ToListAsync(cancellationToken);
         }
 
         public void Add(Order order)
@@ -30,11 +38,12 @@ namespace OrderModule.Infrastructure.OrderAgg
             _context.Orders.Add(order);
         }
 
-        public void UpdateStatus(Guid orderId)
+        public void ChangeStatus(Guid orderId,OrderStatus status)
         {
-            //_context.Orders.Update(order);
-            _context.Orders.Where(o=>o.Id == orderId).ExecuteUpdate(setters=>setters
-            .SetProperty(o=>o.Status,OrderStatus.Confirmed));
+            _context.Orders.Where(o => o.Id == orderId).ExecuteUpdate(setters => setters
+                .SetProperty(o => o.Status, status));
         }
+
+      
     }
 }

@@ -19,6 +19,9 @@ namespace OrderModule.Infrastructure.OrderAgg
             builder.Property(c => c.UserId)
                 .IsRequired(false);
 
+            builder.Property(c => c.Status)
+                .HasConversion<string>();
+
             builder.Navigation(c => c.Items)
                 .HasField("_items")
                 .UsePropertyAccessMode(PropertyAccessMode.Field);

@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\MyOrderManagement.Shared.Domain\MyOrderManagement.Shared.Domain.csproj" />
+  </ItemGroup>
+
 </Project>

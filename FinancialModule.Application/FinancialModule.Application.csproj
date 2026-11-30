@@ -6,4 +6,14 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <PackageReference Include="MassTransit" Version="9.3.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FinancialModule.Domain\FinancialModule.Domain.csproj" />
+    <ProjectReference Include="..\OrderManagement.Shared.Application\OrderManagement.Shared.Application.csproj" />
+    <ProjectReference Include="..\OrderManagement.Shared.Contracts\OrderManagement.Shared.Contracts.csproj" />
+  </ItemGroup>
+
 </Project>

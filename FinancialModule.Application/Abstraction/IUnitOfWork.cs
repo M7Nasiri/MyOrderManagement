@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace OrderManagement.Shared.Application.Interfaces
+namespace FinancialModule.Application.Abstraction
 {
     public interface IUnitOfWork
     {
