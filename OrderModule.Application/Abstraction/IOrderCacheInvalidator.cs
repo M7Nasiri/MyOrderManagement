@@ -6,6 +6,7 @@ namespace OrderModule.Application.Abstraction
 {
     public interface IOrderCacheInvalidator
     {
-        Task InvalidateAsync(CancellationToken cancellationToken = default);
+        Task InvalidateUserCacheAsync(Guid userId, CancellationToken cancellationToken = default);
+
     }
 }

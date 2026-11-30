@@ -9,7 +9,7 @@ using OrderManagement.Shared.Contracts;
 
 namespace OrderManagement.Api.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("")]
     [ApiController]
     public class PaymentsController(IMediator _mediator, ICurrentUserService _userService) : ControllerBase
     {
@@ -42,6 +42,8 @@ namespace OrderManagement.Api.Controllers
                     "NotFound" =>
                         NotFound(new { success = false, message = "آیتمی  پیدا نشد." }),
 
+                    "Empty" =>
+                        Ok(new { success = true, message = "لیست خالی." }),
                     _ =>
                         BadRequest(new { success = false, message = result.ErrorMessage })
                 };

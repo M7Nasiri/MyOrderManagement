@@ -8,5 +8,6 @@ namespace FinancialModule.Domain.Entities.Repositories
     {
         Task<List<Payment>> GetPaymentsByUserId(Guid userId, CancellationToken token);
         void Add(Payment payment);
+        Task<Payment?> GetByOrderId(Guid orderId, CancellationToken token);
     }
 }

@@ -18,7 +18,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
-//builder.Services.AddSwaggerGen();
+
 
 builder.Services.AddSwaggerGen(c =>
 {
@@ -50,10 +50,7 @@ builder.Services.AddStackExchangeRedisCache(options =>
 });
 
 
-
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddInfastructureService(builder.Configuration);
-builder.Services.AddOpenApi();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
 //Order
@@ -79,10 +76,10 @@ builder.Services.AddMassTransit(x =>
 
     x.UsingRabbitMq((context, cfg) =>
     {
-        cfg.Host("localhost", "/", h =>
+        cfg.Host(builder.Configuration["RabbitMq:Host"], "/", h =>
         {
-            h.Username("guest");
-            h.Password("guest");
+            h.Username(builder.Configuration["RabbitMq:UserName"]!);
+            h.Password(builder.Configuration["RabbitMq:Password"]!);
         });
 
         cfg.ConfigureEndpoints(context);
@@ -91,13 +88,7 @@ builder.Services.AddMassTransit(x =>
 
 //
 
-
-
-
 var app = builder.Build();
-
-
-
 
 app.UseMiddleware<GlobalExceptionHandlerMiddleware>();
 // Configure the HTTP request pipeline.

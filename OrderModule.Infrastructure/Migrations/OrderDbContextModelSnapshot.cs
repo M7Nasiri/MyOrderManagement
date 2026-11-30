@@ -40,8 +40,11 @@ namespace OrderModule.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId")
-                        .HasFilter("[UserId] IS NOT NULL");
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("UserId", "Status")
+                        .IsUnique()
+                        .HasFilter("[Status] = N'Pending'");
 
                     b.ToTable("Orders", (string)null);
                 });

@@ -29,12 +29,18 @@ namespace FinancialModule.Query.PaymentAgg.Query.GetAllPayment
 
             var payments = await _repository
                 .GetPaymentsByUserId(request.UserId, cancellationToken);
-            var userId = payments.Select(x => x.UserId).FirstOrDefault();
-            if (userId != request.UserId)
-                return Result<List<PaymentDto>>.NewFailure("AccessDenied");
 
             if (payments is null)
-                throw new OrderManagementExceptions("NotFound");
+                return Result<List<PaymentDto>>.NewFailure("NotFound");
+
+            var userId = payments.Select(x => x.UserId).FirstOrDefault();
+
+            if (payments.Count == 0 && userId==Guid.Empty)
+                return Result<List<PaymentDto>>.NewFailure("Empty");
+
+
+          
+
             var dtos = payments.Select(p => new PaymentDto()
             {
                 Id = p.Id,

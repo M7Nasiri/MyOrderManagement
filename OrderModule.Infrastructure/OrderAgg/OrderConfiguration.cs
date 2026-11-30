@@ -34,8 +34,11 @@ namespace OrderModule.Infrastructure.OrderAgg
                 .OnDelete(DeleteBehavior.Cascade);
 
 
-            builder.HasIndex(c => c.UserId)
-                .HasFilter("[UserId] IS NOT NULL");
+            builder.HasIndex(c => c.UserId);
+
+            builder.HasIndex(c => new { c.UserId, c.Status })
+                .IsUnique()
+                .HasFilter("[Status] = N'Pending'");
         }
     }
 }

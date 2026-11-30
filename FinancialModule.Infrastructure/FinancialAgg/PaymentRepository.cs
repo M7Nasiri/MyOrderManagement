@@ -9,21 +9,26 @@ namespace FinancialModule.Infrastructure.FinancialAgg
 {
     public class PaymentRepository : IPaymentRepository
     {
-        private readonly FinancialDbContext _Context;
+        private readonly FinancialDbContext _context;
 
         public PaymentRepository(FinancialDbContext context)
         {
-            _Context = context;
+            _context = context;
         }
 
         public Task<List<Payment>> GetPaymentsByUserId(Guid userId, CancellationToken token)
         {
-            return _Context.Payments.AsNoTracking().Where(p => p.UserId == userId).ToListAsync(token);
+            return _context.Payments.AsNoTracking().Where(p => p.UserId == userId).ToListAsync(token);
         }
 
         public void Add(Payment payment)
         {
-            _Context.Add(payment);
+            _context.Add(payment);
+        }
+
+        public async Task<Payment?> GetByOrderId(Guid orderId, CancellationToken token)
+        {
+            return await _context.Payments.FirstOrDefaultAsync(x => x.OrderId == orderId, token);
         }
     }
 }

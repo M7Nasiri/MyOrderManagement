@@ -24,50 +24,37 @@ namespace OrderModule.Application.Order.Repository
             _decorated = decorated;
             _cacheService = cacheService;
         }
-
-        public async Task<Result<List<OrderDto>>> GetOrdersByUserId(
-            Guid userId,
-            CancellationToken cancellationToken)
+        public async Task<Result<List<OrderDto>>> GetOrdersByUserId(Guid userId, CancellationToken cancellationToken)
         {
-            var version = await GetOrCreateCacheVersionAsync(cancellationToken);
+            // کلید کش کاملاً اختصاصی به ازای هر کاربر (دیگر version مشترک جهانی نداریم که بقیه پاک شوند)
+            var cacheKey = $"orders:user:{userId:N}";
 
-            var cacheKey = $"orders:user:{userId:N}:version:{version}";
-
-            var cachedOrders = await _cacheService.GetAsync<List<OrderDto>>(
-                cacheKey,
-                cancellationToken);
-
+            var cachedOrders = await _cacheService.GetAsync<List<OrderDto>>(cacheKey, cancellationToken);
             if (cachedOrders is not null)
                 return Result<List<OrderDto>>.Success(cachedOrders);
 
-            var orders = await _decorated.GetOrdersByUserId(
-                userId,
-                cancellationToken);
+            var orders = await _decorated.GetOrdersByUserId(userId, cancellationToken);
 
-            var dto = orders.Select(o => new OrderDto()
+            var dto = orders.Select(o => new OrderDto
             {
                 Id = o.Id,
                 CreatedAt = o.CreatedAt,
                 Status = o.Status,
                 UserId = o.UserId,
-                Items = o.Items.Select(oi => new OrderItemDto()
+                Items = o.Items.Select(oi => new OrderItemDto
                 {
                     Id = oi.Id,
                     Amount = oi.Amount,
                     ProductName = oi.ProductName,
                     OrderId = oi.OrderId
                 }).ToList()
-
             }).ToList();
 
-            await _cacheService.SetAsync(
-                cacheKey,
-                dto,
-                OrdersCacheExpiration,
-                cancellationToken);
+            await _cacheService.SetAsync(cacheKey, dto, OrdersCacheExpiration, cancellationToken);
 
             return Result<List<OrderDto>>.Success(dto);
         }
+       
         private async Task<string> GetOrCreateCacheVersionAsync(
             CancellationToken cancellationToken)
         {

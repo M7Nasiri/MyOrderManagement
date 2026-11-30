@@ -25,7 +25,7 @@ namespace OrderModule.Query.OrderAgg.Query.GetOrderByUserId
 
             if (order == null)
             {
-                return Result<OrderDto>.NewFailure("This customer does n't have pending order");
+                return Result<OrderDto>.NewFailure("OrderNotFound");
             }
 
 

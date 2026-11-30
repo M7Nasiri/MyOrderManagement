@@ -16,7 +16,7 @@ using OrderModule.Query.OrderAgg.Query.GetOrderByUserId;
 using OrderModule.Application.Order.Repository;
 namespace OrderManagement.Api.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("")]
     [ApiController]
     public class OrdersController(IMediator _mediator,ICurrentUserService _userService
          ) : ControllerBase
@@ -155,7 +155,6 @@ namespace OrderManagement.Api.Controllers
         [HttpGet("orders")]
         [ProducesResponseType(typeof(OrderDto), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
 
 
@@ -180,6 +179,8 @@ namespace OrderManagement.Api.Controllers
                     "OrderNotFound" =>
                         NotFound(new { success = false, message = "سفارش  برای کاربر پیدا نشد." }),
 
+                    "Empty" =>
+                        Ok(new { success = true, message = "لیست خالی." }),
                     _ =>
                         BadRequest(new { success = false, message = result.ErrorMessage })
                 };

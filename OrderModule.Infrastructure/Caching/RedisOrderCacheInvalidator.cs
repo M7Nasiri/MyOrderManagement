@@ -8,7 +8,6 @@ namespace OrderModule.Infrastructure.Caching
 {
     public sealed class RedisOrderCacheInvalidator : IOrderCacheInvalidator
     {
-        private const string VersionKey = "orders:cache-version";
 
         private readonly IMyCacheService _cacheService;
 
@@ -17,16 +16,10 @@ namespace OrderModule.Infrastructure.Caching
             _cacheService = cacheService;
         }
 
-        public Task InvalidateAsync(
-            CancellationToken cancellationToken = default)
+        public Task InvalidateUserCacheAsync(Guid userId, CancellationToken cancellationToken = default)
         {
-            var newVersion = Guid.NewGuid().ToString("N");
-
-            return _cacheService.SetAsync(
-                VersionKey,
-                newVersion,
-                TimeSpan.FromDays(365),
-                cancellationToken);
+            var cacheKey = $"orders:user:{userId:N}";
+            return _cacheService.RemoveAsync(cacheKey, cancellationToken);
         }
     }
 }

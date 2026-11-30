@@ -22,13 +22,12 @@
                 _logger.LogError(ex, "Unexpected Error");
 
                 context.Response.ContentType = "application/json";
-                context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+                context.Response.StatusCode = StatusCodes.Status400BadRequest;
 
                 await context.Response.WriteAsJsonAsync(new
                 {
                     success = false,
-                    message = "Internal server error.",
-                    details = ex.Message
+                    message = "Bad Request."
                 });
             }
         }

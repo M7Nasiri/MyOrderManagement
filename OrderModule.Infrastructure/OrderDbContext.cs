@@ -1,14 +1,11 @@
 ﻿using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Microsoft.IdentityModel.Tokens;
+
 using MyOrderManagement.Shared.Domain;
 using OrderModule.Application.Abstraction;
 using OrderModule.Domain.Entities.OrderAgg;
-using System;
-using System.Collections.Generic;
-using System.Reflection.Emit;
-using System.Text;
+
 
 namespace OrderModule.Infrastructure
 {
@@ -31,41 +28,46 @@ namespace OrderModule.Infrastructure
         public DbSet<Order> Orders { get; set; }
         public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         {
-            var aggregateRoots = ChangeTracker
-                .Entries<AggregateRoot>()
-                .Where(x => x.Entity.DomainEvents.Any())
-                .Select(x => x.Entity)
-                .ToList();
-
-            var domainEvents = aggregateRoots
-                .SelectMany(x => x.DomainEvents)
-                .ToList();
-
-            aggregateRoots.ForEach(x => x.ClearDomainEvents());
-
-            foreach (var domainEvent in domainEvents)
-            {
-                await _mediator.Publish(domainEvent, cancellationToken);
-            }
-
             var affectedRows = await base.SaveChangesAsync(cancellationToken);
 
             if (affectedRows > 0)
             {
+                var aggregateRoots = ChangeTracker
+                    .Entries<AggregateRoot>()
+                    .Where(x => x.Entity.DomainEvents.Any())
+                    .Select(x => x.Entity)
+                    .ToList();
+
+                var domainEvents = aggregateRoots
+                    .SelectMany(x => x.DomainEvents)
+                    .ToList();
+
+                aggregateRoots.ForEach(x => x.ClearDomainEvents());
+
+                foreach (var domainEvent in domainEvents)
+                {
+                    await _mediator.Publish(domainEvent, cancellationToken);
+                }
+
                 try
                 {
-                    await _orderCacheInvalidator.InvalidateAsync(
-                        cancellationToken);
+                    foreach (var aggregate in aggregateRoots)
+                    {
+                        if (aggregate is Order order)
+                        {
+                            await _orderCacheInvalidator.InvalidateUserCacheAsync(order.UserId, cancellationToken);
+                        }
+                    }
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(
-                        ex,
-                        "Could not invalidate order cache after saving changes.");
+                    _logger.LogError(ex, "Could not invalidate order cache after saving changes.");
                 }
             }
 
             return affectedRows;
+
+
         }
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {

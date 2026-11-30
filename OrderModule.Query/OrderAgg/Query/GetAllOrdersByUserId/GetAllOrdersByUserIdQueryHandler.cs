@@ -31,16 +31,14 @@ namespace OrderModule.Query.OrderAgg.Query.GetAllOrdersByUserId
             var orders = await _cacheOrderRepository
                 .GetOrdersByUserId(request.UserId, cancellationToken);
 
-            if (orders is null)
-                return Result<List<OrderDto>>.NewFailure("OrderNotFound");
 
             var userId = orders.Value.Select(x => x.UserId).FirstOrDefault();
-            if (userId != request.UserId)
-                return Result<List<OrderDto>>.NewFailure("AccessDenied");
 
-            var orderDto = new List<OrderDto>();
+            if (orders.IsFailure || orders.Value.Count == 0)
+                return Result<List<OrderDto>>.NewFailure("OrderNotFound");
 
-            orderDto = orders.Value.Select(o => new OrderDto()
+
+            var orderDto = orders.Value.Select(o => new OrderDto()
             {
                 Id = o.Id,
                 CreatedAt = o.CreatedAt,
