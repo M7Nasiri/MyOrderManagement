@@ -8,7 +8,7 @@ namespace OrderManagement.Shared.Contracts
     {
         public bool IsSuccess { get; }
         public bool IsFailure => !IsSuccess;
-        string ErrorMessage { get; }
+        public string ErrorMessage { get; }
 
         protected Result(bool isSuccess, string errorMessage)
         {

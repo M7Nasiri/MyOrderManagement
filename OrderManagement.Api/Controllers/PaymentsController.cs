@@ -17,12 +17,18 @@ namespace OrderManagement.Api.Controllers
         [Authorize]
         [ProducesResponseType(typeof(PaymentDto), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
 
         public async Task<ActionResult<Result<PaymentDto>>> GetOrders(Guid userId, CancellationToken token)
         {
             var result = await _mediator.Send(new GetAllPaymentByUserIdQuery(userId));
-            if (result == null)
+            if (result.IsFailure)
+            {
+                if(result.ErrorMessage == "AccessDenied")
+                    return StatusCode(StatusCodes.Status403Forbidden, result);
                 return NotFound();
+            }   
+                
             return Ok(result);
         }
     }

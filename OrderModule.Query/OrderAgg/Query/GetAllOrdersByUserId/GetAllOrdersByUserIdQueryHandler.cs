@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using MyOrderManagement.Shared.Domain.Exceptions;
+using OrderManagement.Shared.Application.Interfaces.Authentication;
 using OrderManagement.Shared.Contracts;
 using OrderModule.Query.OrderAgg.DTOs;
 
@@ -14,6 +15,7 @@ namespace OrderModule.Query.OrderAgg.Query.GetAllOrdersByUserId
         IRequestHandler<GetAllOrdersByUserIdQuery,Result<List<OrderDto>>>
     {
         private readonly IOrderRepository _orderRepository;
+        private readonly ICurrentUserService _currentUserService;
 
         public GetAllOrdersByUserIdQueryHandler(IOrderRepository orderRepository)
         {
@@ -21,6 +23,10 @@ namespace OrderModule.Query.OrderAgg.Query.GetAllOrdersByUserId
         }
         public async Task<Result<List<OrderDto>>> Handle(GetAllOrdersByUserIdQuery request, CancellationToken cancellationToken)
         {
+            var userId = _currentUserService.UserId;
+            if (userId != request.UserId)
+                return Result<List<OrderDto>>.NewFailure("AccessDenied");
+
             var orders = await _orderRepository.GetOrdersByUserId(request.UserId, cancellationToken);
 
             if (orders is null)

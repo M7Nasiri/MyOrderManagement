@@ -2,6 +2,7 @@ using FinancialModule.Application.Consumers;
 using FinancialModule.Infrastructure;
 using MassTransit;
 using Microsoft.EntityFrameworkCore;
+using OrderManagement.Api;
 using OrderManagement.Api.Middlewares;
 using OrderManagement.Api.Services;
 using OrderManagement.FinancialConfig;
@@ -17,6 +18,20 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
+//builder.Services.AddSwaggerGen();
+
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new Microsoft.OpenApi.OpenApiInfo
+    {
+        Title = "Order Management API",
+        Version = "v1"
+    });
+
+    // اضافه شدن خودکار فیلد هدر به تک‌تک اندپوینت‌ها در محیط Swagger
+    c.OperationFilter<UserIdHeaderFilter>();
+});
+
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddEndpointsApiExplorer();
 

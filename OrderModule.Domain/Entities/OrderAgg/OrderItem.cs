@@ -23,12 +23,12 @@ namespace OrderModule.Domain.Entities.OrderAgg
 
             if (orderId == Guid.Empty)
                 throw new OrderManagementDomainException("Order id cannot be empty!");
-
+            Id = Guid.NewGuid();
             OrderId = orderId;
             ProductName = productName;
             Amount = amount;
 
-            Id = Guid.NewGuid();
+            
         }
 
     }

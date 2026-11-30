@@ -17,27 +17,25 @@ namespace OrderModule.Infrastructure.OrderAgg
             builder.Property(c => c.Id).ValueGeneratedNever();
 
             builder.Property(c => c.UserId)
-                .IsRequired(false);
+                .IsRequired();
 
             builder.Property(c => c.Status)
-                .HasConversion<string>();
+                .HasConversion<string>()
+                .HasMaxLength(50);
 
             builder.Navigation(c => c.Items)
                 .HasField("_items")
                 .UsePropertyAccessMode(PropertyAccessMode.Field);
 
-            builder.OwnsMany(c => c.Items, item =>
-            {
-                item.ToTable("OrderItems");
-                item.WithOwner().HasForeignKey("OrderId");
 
-                item.HasKey(oi => oi.Id);
-                item.Property(oi => oi.Id).ValueGeneratedNever(); ;
+            builder.HasMany(c => c.Items)
+                .WithOne()
+                .HasForeignKey(oi => oi.OrderId)
+                .OnDelete(DeleteBehavior.Cascade);
 
-            });
 
             builder.HasIndex(c => c.UserId)
-                .HasFilter("[CustomerId] IS NOT NULL");
+                .HasFilter("[UserId] IS NOT NULL");
         }
     }
 }

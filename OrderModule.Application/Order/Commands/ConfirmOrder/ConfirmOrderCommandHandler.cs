@@ -34,6 +34,9 @@ namespace OrderModule.Application.Order.Commands.ConfirmOrder
             if (currentUserId == Guid.Empty)
                 return Result.Failure("User does not authenticated");
 
+            if (currentUserId != request.UserId)
+                return Result.Failure("AccessDenied");
+
             var order = await _orderRepository.GetPendingOrderByUserId(currentUserId, cancellationToken);
 
             if (order == null)

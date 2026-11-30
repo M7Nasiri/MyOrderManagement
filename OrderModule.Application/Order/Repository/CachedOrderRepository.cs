@@ -3,6 +3,7 @@ using OrderModule.Domain.Entities.OrderAgg.Repositories;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using OrderManagement.Shared.Contracts;
 using OrderModule.Application.DTOs;
 
 namespace OrderModule.Application.Order.Repository
@@ -24,7 +25,7 @@ namespace OrderModule.Application.Order.Repository
             _cacheService = cacheService;
         }
 
-        public async Task<List<OrderDto>> GetOrdersByUserId(
+        public async Task<Result<List<OrderDto>>> GetOrdersByUserId(
             Guid userId,
             CancellationToken cancellationToken)
         {
@@ -37,7 +38,7 @@ namespace OrderModule.Application.Order.Repository
                 cancellationToken);
 
             if (cachedOrders is not null)
-                return cachedOrders;
+                return Result<List<OrderDto>>.Success(cachedOrders);
 
             var orders = await _decorated.GetOrdersByUserId(
                 userId,
@@ -65,7 +66,7 @@ namespace OrderModule.Application.Order.Repository
                 OrdersCacheExpiration,
                 cancellationToken);
 
-            return dto;
+            return Result<List<OrderDto>>.Success(dto);
         }
         private async Task<string> GetOrCreateCacheVersionAsync(
             CancellationToken cancellationToken)

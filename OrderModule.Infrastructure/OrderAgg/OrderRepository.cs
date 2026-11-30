@@ -14,17 +14,22 @@ namespace OrderModule.Infrastructure.OrderAgg
     {
         private readonly OrderDbContext _context;
 
+        public OrderRepository(OrderDbContext context)
+        {
+            _context = context;
+        }
+
 
         public Task<Order?> GetPendingOrderByUserId(Guid userId, CancellationToken cancellationToken)
         {
             return _context.Orders.Include(o=>o.Items)
-                .FirstOrDefaultAsync(o => o.UserId == userId && o.Status == OrderStatus.Pending);
+                .FirstOrDefaultAsync(o => o.UserId == userId && o.Status == OrderStatus.Pending,cancellationToken);
         }
 
         public Task<Order?> GetOrderById(Guid id, CancellationToken cancellationToken)
         {
             return _context.Orders.Include(o => o.Items)
-                .FirstOrDefaultAsync(o => o.Id == id);
+                .FirstOrDefaultAsync(o => o.Id == id,cancellationToken);
         }
 
         public Task<List<Order>> GetOrdersByUserId(Guid userId, CancellationToken cancellationToken)

@@ -5,6 +5,7 @@ using FinancialModule.Domain.Entities.Repositories;
 using FinancialModule.Query.PaymentAgg.DTOs;
 using MediatR;
 using MyOrderManagement.Shared.Domain.Exceptions;
+using OrderManagement.Shared.Application.Interfaces.Authentication;
 using OrderManagement.Shared.Contracts;
 
 namespace FinancialModule.Query.PaymentAgg.Query.GetAllPayment
@@ -13,14 +14,20 @@ namespace FinancialModule.Query.PaymentAgg.Query.GetAllPayment
         IRequestHandler<GetAllPaymentByUserIdQuery,Result<List<PaymentDto>>>
     {
         private readonly IPaymentRepository _repository;
+        private readonly ICurrentUserService _currentUser;
 
-        public GetAllPaymentByUserIdQueryHandler(IPaymentRepository repository)
+        public GetAllPaymentByUserIdQueryHandler(IPaymentRepository repository, ICurrentUserService currentUser)
         {
             _repository = repository;
+            _currentUser = currentUser;
         }
 
         public async Task<Result<List<PaymentDto>>> Handle(GetAllPaymentByUserIdQuery request, CancellationToken cancellationToken)
         {
+
+            var userId = _currentUser.UserId;
+            if (userId != request.UserId)
+               return Result<List<PaymentDto>>.NewFailure("AccessDenied");
             var payments = await _repository
                 .GetPaymentsByUserId(request.UserId, cancellationToken);
             if (payments is null)

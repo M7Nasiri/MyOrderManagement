@@ -28,22 +28,15 @@ namespace OrderManagement.Api.Controllers
         {
             var userId = _userService.UserId;
             var result = await _mediator.Send(new GetOrderByIdQuery(orderId, userId));
-            if (result is null)
+            if (result.IsFailure)
+            {
+                if (result.ErrorMessage == "AccessDenied")
+                    return StatusCode(StatusCodes.Status403Forbidden, result);
                 return NotFound();
+            }
             return Ok(result);
         }
 
-        [HttpGet("pending")]
-        [ProducesResponseType(typeof(OrderDto), StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<Result<OrderDto?>>> GetPendingOrder()
-        {
-            var userId = _userService.UserId;
-            var result = await _mediator.Send(new GetOrderByUserIdQuery(userId));
-            if (result is null)
-                return NotFound();
-            return Ok(result);
-        }
 
 
         [HttpPost("cart/items")]
@@ -74,10 +67,12 @@ namespace OrderManagement.Api.Controllers
         {
             var userId = _userService.UserId;
             var result = await _mediator.Send(new ConfirmOrderCommand(userId));
-            if(result.IsFailure)
+            if (result.IsFailure)
+            {
+                if (result.ErrorMessage == "AccessDenied")
+                    return StatusCode(StatusCodes.Status403Forbidden, result);
                 return StatusCode(StatusCodes.Status400BadRequest, result);
-
-
+            }
             return Ok(result);
         }
 
@@ -85,12 +80,17 @@ namespace OrderManagement.Api.Controllers
         [Authorize]
         [ProducesResponseType(typeof(OrderDto), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
 
         public async Task<ActionResult<Result<OrderDto>>> GetOrders(Guid userId,CancellationToken token)
         {
             var result = await _cacheOrderRepository.GetOrdersByUserId(userId,token);
-            if (result == null)
+            if (result.IsFailure)
+            {
+                if (result.ErrorMessage == "AccessDenied")
+                    return StatusCode(StatusCodes.Status403Forbidden, result);
                 return NotFound();
+            }
             return Ok(result);
         }
     }

@@ -61,5 +61,10 @@ namespace OrderModule.Infrastructure
 
             return affectedRows;
         }
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        {
+            optionsBuilder.LogTo(Console.WriteLine, LogLevel.Information);
+        }
     }
+
 }
