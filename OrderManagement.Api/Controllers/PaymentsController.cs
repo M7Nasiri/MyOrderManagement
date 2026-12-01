@@ -4,6 +4,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using OrderManagement.Api.Extensions;
 using OrderManagement.Shared.Application.Interfaces.Authentication;
 using OrderManagement.Shared.Contracts;
 
@@ -21,35 +22,12 @@ namespace OrderManagement.Api.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
 
 
-        public async Task<ActionResult<Result<PaymentDto>>> GetPayments( CancellationToken token)
+        public async Task<IActionResult> GetPayments( CancellationToken token)
         {
             var userId = _userService.UserId;
             var result = await _mediator.Send(new GetAllPaymentByUserIdQuery(userId));
-            if (result.IsFailure)
-            {
-                return result.ErrorMessage switch
-                {
-                    "UserNotAuthenticated" =>
-                        Unauthorized(new { success = false, message = "احراز هویت انجام نشده است." }),
+            return result.ToActionResult();
 
-                    "AccessDenied" =>
-                        StatusCode(StatusCodes.Status403Forbidden, new
-                        {
-                            success = false,
-                            message = "شما اجازه دسترسی به این سفارش را ندارید."
-                        }),
-
-                    "NotFound" =>
-                        NotFound(new { success = false, message = "آیتمی  پیدا نشد." }),
-
-                    "Empty" =>
-                        Ok(new { success = true, message = "لیست خالی." }),
-                    _ =>
-                        BadRequest(new { success = false, message = result.ErrorMessage })
-                };
-            }   
-                
-            return Ok(result);
         }
     }
 }

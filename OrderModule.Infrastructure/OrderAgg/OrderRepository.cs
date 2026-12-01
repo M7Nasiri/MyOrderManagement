@@ -1,22 +1,24 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq.Expressions;
-using System.Text;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query;
+using OrderModule.Application.Abstraction;
 using OrderModule.Domain.Consts;
 using OrderModule.Domain.Entities.OrderAgg;
 using OrderModule.Domain.Entities.OrderAgg.Repositories;
+using System;
+using System.Collections.Generic;
+using System.Linq.Expressions;
+using System.Text;
 
 namespace OrderModule.Infrastructure.OrderAgg
 {
     public class OrderRepository :IOrderRepository
     {
         private readonly OrderDbContext _context;
-
-        public OrderRepository(OrderDbContext context)
+        private readonly IOrderCacheInvalidator _orderCacheInvalidator;
+        public OrderRepository(OrderDbContext context, IOrderCacheInvalidator orderCacheInvalidator)
         {
             _context = context;
+            _orderCacheInvalidator = orderCacheInvalidator;
         }
 
 
@@ -43,10 +45,13 @@ namespace OrderModule.Infrastructure.OrderAgg
             _context.Orders.Add(order);
         }
 
-        public void ChangeStatus(Guid orderId,OrderStatus status)
+        public async Task ChangeStatus(Guid orderId,Guid userId,OrderStatus status, CancellationToken token)
         {
-            _context.Orders.Where(o => o.Id == orderId).ExecuteUpdate(setters => setters
-                .SetProperty(o => o.Status, status));
+            _context.Orders.Where(o => o.Id == orderId).ExecuteUpdateAsync(setters => setters
+                .SetProperty(o => o.Status, status),token);
+            await _orderCacheInvalidator
+                .InvalidateUserCacheAsync(userId, token);
+
         }
 
       

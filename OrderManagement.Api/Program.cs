@@ -80,6 +80,12 @@ builder.Services.AddMassTransit(x =>
         o.UseSqlServer();
         o.UseBusOutbox();
     });
+    x.AddEntityFrameworkOutbox<FinancialDbContext>(o =>
+    {
+        o.QueryDelay = TimeSpan.FromSeconds(10);
+        o.UseSqlServer();
+        o.UseBusOutbox();
+    });
 
     x.UsingRabbitMq((context, cfg) =>
     {

@@ -14,8 +14,9 @@ namespace OrderModule.Domain.Entities.OrderAgg.Repositories
 
         void Add(Order order);
 
-        void ChangeStatus(Guid orderId,OrderStatus status);
-     
+        Task ChangeStatus(Guid orderId, Guid userId, OrderStatus status, CancellationToken token);
+
+
 
 
     }
