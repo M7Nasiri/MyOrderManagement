@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using FinancialModule.Application.Abstraction;
 using FinancialModule.Domain.Entities;
+using MassTransit;
 using Microsoft.EntityFrameworkCore;
 
 namespace FinancialModule.Infrastructure
@@ -15,8 +16,11 @@ namespace FinancialModule.Infrastructure
         }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            base.OnModelCreating(modelBuilder);
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(FinancialDbContext).Assembly);
+            modelBuilder.AddInboxStateEntity();
+            modelBuilder.AddOutboxMessageEntity();
+            modelBuilder.AddOutboxStateEntity();
+            base.OnModelCreating(modelBuilder);
         }
         public DbSet<Payment> Payments { get; set; }
 

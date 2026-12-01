@@ -28,16 +28,28 @@ namespace OrderModule.Application.Consumers
 
         public async Task Consume(ConsumeContext<PaymentCompletedIntegrationEvent> context)
         {
+            
             var message = context.Message;
 
-
             var order = await _orderRepository.GetOrderById(message.OrderId, context.CancellationToken);
-            if (order != null)
+            if (order == null)
             {
-                order.Processing();
+                _logger.LogWarning("Order {OrderId} not found while processing PaymentCompleted event.", message.OrderId);
+                return;
+            }
 
-                await _unitOfWork.SaveChangesAsync();
-                _logger.LogInformation("Order {OrderId} changes to processing.", order.Id);
+            try
+            {
+                order.Processing(); 
+
+
+                await _unitOfWork.SaveChangesAsync(context.CancellationToken);
+                _logger.LogInformation("Order {OrderId} successfully processed and marked as Completed.", order.Id);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to update order status for Order {OrderId}.", order.Id);
+                throw;
             }
         }
     }

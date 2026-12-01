@@ -73,6 +73,10 @@ namespace OrderModule.Domain.Entities.OrderAgg
         {
             if(Status != OrderStatus.Pending)
                 throw new OrderManagementDomainException("You can't change status");
+            if(_items.Count == 0)
+                throw new OrderManagementDomainException("Empty order can not be confirmed.");
+
+
             Status = OrderStatus.Confirmed;
 
         }

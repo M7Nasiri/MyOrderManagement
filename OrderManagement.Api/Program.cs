@@ -67,12 +67,19 @@ builder.Services.PaymentAddInfrastructureService();
 //
 
 //Consumer
+
+
 builder.Services.AddMassTransit(x =>
 {
-
     x.AddConsumer<OrderConfirmedConsumer>();
-
     x.AddConsumer<PaymentCompletedConsumer>();
+
+    x.AddEntityFrameworkOutbox<OrderDbContext>(o =>
+    {
+        o.QueryDelay = TimeSpan.FromSeconds(10);
+        o.UseSqlServer();
+        o.UseBusOutbox();
+    });
 
     x.UsingRabbitMq((context, cfg) =>
     {
@@ -85,6 +92,7 @@ builder.Services.AddMassTransit(x =>
         cfg.ConfigureEndpoints(context);
     });
 });
+
 
 //
 

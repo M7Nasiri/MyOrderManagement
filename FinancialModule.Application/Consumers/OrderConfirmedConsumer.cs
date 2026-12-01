@@ -25,6 +25,27 @@ namespace FinancialModule.Application.Consumers
 
         public async Task Consume(ConsumeContext<OrderConfirmedIntegrationEvent> context)
         {
+
+
+            //var message = context.Message;
+
+            //var existingPayment = await _paymentRepository.GetByOrderId(message.OrderId, context.CancellationToken);
+            //if (existingPayment != null)
+            //{
+            //    _logger.LogWarning("Payment for Order {OrderId} already exists. Skipping duplicate consumer execution.", message.OrderId);
+            //    return;
+            //}
+
+            //var payment = new Payment(message.OrderId, message.UserId, message.TotalAmount);
+            //_paymentRepository.Add(payment);
+
+            //await _unitOfWork.SaveChangesAsync(context.CancellationToken);
+
+            //_logger.LogInformation("Payment created successfully for Order {OrderId}. Publishing PaymentCompleted event.", message.OrderId);
+
+            //await context.Publish(new PaymentCompletedIntegrationEvent(message.OrderId, payment.Id), context.CancellationToken);
+
+
             var message = context.Message;
 
             var existingPayment = await _paymentRepository.GetByOrderId(message.OrderId, context.CancellationToken);
@@ -36,9 +57,13 @@ namespace FinancialModule.Application.Consumers
 
             var payment = new Payment(message.OrderId, message.UserId, message.TotalAmount);
             _paymentRepository.Add(payment);
-            await _unitOfWork.SaveChangesAsync(context.CancellationToken);
 
             await context.Publish(new PaymentCompletedIntegrationEvent(message.OrderId, payment.Id), context.CancellationToken);
+
+            await _unitOfWork.SaveChangesAsync(context.CancellationToken);
+
+            _logger.LogInformation("Payment created and PaymentCompleted event enqueued in Outbox for Order {OrderId}.", message.OrderId);
+
 
         }
     }

@@ -49,7 +49,7 @@ namespace OrderModule.Application.Order.Commands.ConfirmOrder
 
             order.Confirm();
 
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
+            
 
             await _publishEndpoint.Publish(new OrderConfirmedIntegrationEvent(
                 order.Id,
@@ -57,8 +57,10 @@ namespace OrderModule.Application.Order.Commands.ConfirmOrder
                 order.TotalAmount
             ), cancellationToken);
 
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return Result<Guid>.Success(order.Id);
+          
         }
     }
 }
